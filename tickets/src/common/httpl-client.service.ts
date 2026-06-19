@@ -4,8 +4,12 @@ import { Injectable, Logger } from '@nestjs/common';
 export class HttpClientService {
   private readonly logger = new Logger(HttpClientService.name);
 
-  async get<T>(url: string): Promise<T> {
-    const response = await fetch(url);
+  // Añadimos el parámetro opcional 'headers'
+  async get<T>(url: string, headers?: Record<string, string>): Promise<T> {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: headers, // Inyectamos las cabeceras aquí
+    });
     if (!response.ok) {
       this.logger.error(`GET ${url} failed: ${response.statusText}`);
       throw new Error(`Error fetching ${url}: ${response.statusText}`);
@@ -13,10 +17,13 @@ export class HttpClientService {
     return response.json() as Promise<T>;
   }
 
-  async post<T>(url: string, body: any): Promise<T> {
+  async post<T>(url: string, body: any, headers?: Record<string, string>): Promise<T> {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        ...headers // Combinamos el JSON con el Token
+      },
       body: JSON.stringify(body),
     });
     if (!response.ok) {
@@ -26,17 +33,23 @@ export class HttpClientService {
     return response.json() as Promise<T>;
   }
 
-  async patch<T>(url: string, body: any): Promise<T> {
+  async patch<T>(url: string, body: any, headers?: Record<string, string>): Promise<T> {
     const response = await fetch(url, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        ...headers 
+      },
       body: JSON.stringify(body),
     });
+    
+    // SI HAY UN ERROR.
     if (!response.ok) {
-      this.logger.error(`PATCH ${url} failed: ${response.statusText}`);
-      throw new Error(`Error patching to ${url}: ${response.statusText}`);
+      const errorDeJava = await response.text(); 
+      this.logger.error(`PATCH ${url} falló con código ${response.status}. Respuesta de Java: ${errorDeJava}`);
+      throw new Error(`Error ${response.status}: ${errorDeJava}`);
     }
+    
     return response.json() as Promise<T>;
   }
-
 }

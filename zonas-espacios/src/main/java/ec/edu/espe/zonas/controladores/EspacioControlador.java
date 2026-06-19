@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.Map;
@@ -24,18 +25,21 @@ public class EspacioControlador {
 
     // LISTAR TODOS LOS ESPACIOS
     @GetMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'OPERADOR', 'CLIENTE')")
     public ResponseEntity<List<EspacioResponseDto>> listarEspacios() {
         return ResponseEntity.ok(servicioEspacios.obtenerEspacios());
     }
 
     // OBTENER ESPACIO POR ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'OPERADOR', 'CLIENTE')")
     public ResponseEntity<EspacioResponseDto> obtenerEspacio(@PathVariable UUID id) {
         return ResponseEntity.ok(servicioEspacios.obtenerEspacio(id));
     }
 
     // CREAR ESPACIO
     @PostMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<EspacioResponseDto> crearEspacio(@Valid @RequestBody EspacioRequestDTO dto) {
         EspacioResponseDto responseDto = servicioEspacios.crearEspacio(dto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
@@ -43,6 +47,7 @@ public class EspacioControlador {
 
     // ACTUALIZAR ESPACIO
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<EspacioResponseDto> actualizarEspacio(
             @PathVariable UUID id,
             @Valid @RequestBody EspacioRequestDTO dto) {
@@ -50,6 +55,7 @@ public class EspacioControlador {
     }
 
     // CAMBIAR ESTADO ESPACIO
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'OPERADOR', 'CLIENTE')")
     @PatchMapping("/{id}/estado")
     public ResponseEntity<EspacioResponseDto> cambiarEstado(
             @PathVariable UUID id,
@@ -59,6 +65,7 @@ public class EspacioControlador {
 
     // ELIMINAR ESPACIO
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<Void> eliminarEspacio(@PathVariable UUID id) {
         servicioEspacios.eliminarEspacio(id);
         return ResponseEntity.noContent().build();

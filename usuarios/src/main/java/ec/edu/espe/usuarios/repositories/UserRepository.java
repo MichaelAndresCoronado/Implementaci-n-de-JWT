@@ -2,18 +2,12 @@ package ec.edu.espe.usuarios.repositories;
 
 import ec.edu.espe.usuarios.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface UserRepository extends JpaRepository<User, UUID> {
-
-    Boolean existsByUsername(String username);
+@Repository
+public interface UserRepository extends JpaRepository<User, UUID> {  // ← Long → UUID
     List<User> findByUsername(String username);
-
-    @Query(value="SELECT * FROM users WHERE LOWER(username) LIKE  LOWER(CONCAT('%', username,'%'))", nativeQuery = true)
-    List<User> findUsersByRoleName(String roleName);
-
-
 }

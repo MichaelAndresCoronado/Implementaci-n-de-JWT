@@ -12,6 +12,7 @@ import ec.edu.espe.usuarios.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,9 +31,12 @@ public class UserServiceImpl implements UserService {
     private UserRepository userRepository;
     @Autowired
     private PersonRepository personRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
+
 
 
     @Override
@@ -66,7 +70,8 @@ public class UserServiceImpl implements UserService {
                 //.id(person.getId())
                 .person(person)
                 .username(generarUsername(userRequest.getFirstName(), userRequest.getMiddleName(), userRequest.getLastName()))
-                .passwordHash(userRequest.getDni())
+//                .passwordHash(userRequest.getDni())
+                .passwordHash(passwordEncoder.encode(userRequest.getDni()))
                 .build();
         user = userRepository.save(user);
 

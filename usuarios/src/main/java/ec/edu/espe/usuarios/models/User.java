@@ -30,7 +30,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 20)
     private String username;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 255)
     private String passwordHash;
 
     @Column(name = "last_login")
@@ -39,7 +39,7 @@ public class User {
     @Builder.Default
     private Boolean active = true;
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @Builder.Default
     private Set<UserRole> userRoles = new HashSet<>();
 

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/personas")
@@ -17,6 +18,7 @@ public class PersonController {
     private final PersonRepository personRepository;
 
     @GetMapping("/{dni}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'OPERADOR')")
     public ResponseEntity<PersonResponse> getPersonByDni(@PathVariable String dni) {
         Person person = personRepository.findByDni(dni)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Persona no encontrada"));

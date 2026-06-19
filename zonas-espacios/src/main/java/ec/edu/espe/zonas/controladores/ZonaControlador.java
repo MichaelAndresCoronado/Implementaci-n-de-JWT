@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,12 +22,14 @@ public class ZonaControlador {
 
     // LISTAR TODAS LAS ZONAS
     @GetMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'OPERADOR', 'CLIENTE')")
     public ResponseEntity<List<ZonaResponseDto>> listarZonas() {
         return ResponseEntity.ok(servicioZonas.listarZonas());
     }
 
     // CREAR ZONA
     @PostMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<ZonaResponseDto> crearZona(@Valid @RequestBody ZonaRequestDTO dto) {
         ZonaResponseDto responseDto = servicioZonas.crear(dto);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
@@ -34,6 +37,7 @@ public class ZonaControlador {
 
     // ACTUALIZAR ZONA
     @PutMapping("/{idZona}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<ZonaResponseDto> actualizarZona(
             @PathVariable UUID idZona,
             @Valid @RequestBody ZonaRequestDTO dto) {
@@ -42,6 +46,7 @@ public class ZonaControlador {
 
     // ELIMINAR ZONA
     @DeleteMapping("/{idZona}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<Void> eliminarZona(@PathVariable UUID idZona) {
         servicioZonas.eliminarZona(idZona);
         return ResponseEntity.noContent().build();
